@@ -3,9 +3,7 @@ package ecommerce.api.home.living.senai.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 @Entity
 @Table(name = "produto")
