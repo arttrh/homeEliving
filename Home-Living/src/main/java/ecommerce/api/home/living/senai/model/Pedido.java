@@ -1,5 +1,6 @@
 package ecommerce.api.home.living.senai.model;
 
+import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -21,8 +22,8 @@ public class Pedido {
     @Column(name = "valor_total", nullable = false)
     private BigDecimal valorTotal;
 
-    public Pedido(BigDecimal valorTotal){
-        if (valorTotal == null || valorTotal.compareTo(BigDecimal.ZERO) <= 0){
+    public Pedido(BigDecimal valorTotal) {
+        if (valorTotal == null || valorTotal.compareTo(BigDecimal.ZERO) <= 0) {
             System.out.println("Valor é nulo");
         }
         this.valorTotal = valorTotal;
