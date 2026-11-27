@@ -77,13 +77,13 @@ public class UsuarioCliente {
       return senha;
     }
 
-    public void atualizarUser(UserUpdateDTO dto){
+    public void atualizarUser(UsuarioCliente dto){
         Objects.requireNonNull(dto);
-        if (!(dto.name() == null || !dto.name().isBlank())){
-            this.nome = dto.name();
+        if (!(getNome() == null || !dto.getEmail().isBlank())){
+            this.nome = dto.getNome();
         }
-        if (!(dto.email() == null || !dto.email().isBlank())){
-            this.email = dto.email();
+        if (!(dto.getEmail() == null || !dto.getEmail().isBlank())){
+            this.email = dto.getEmail();
         }
     }
 

@@ -16,7 +16,7 @@ public class Estoque {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @JoinColumn
-    private Integer id_produto;
+    private Long id_produto;
     private int quantidade;
 
     public Estoque(int quantidade ){

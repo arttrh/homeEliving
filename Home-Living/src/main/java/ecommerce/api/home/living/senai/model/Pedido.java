@@ -5,10 +5,14 @@ import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.springframework.cglib.core.Local;
+import tools.jackson.databind.DatabindException;
 
+import javax.naming.spi.Resolver;
 import java.math.BigDecimal;
+import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 
 @Entity
 @Table(name = "pedido")
@@ -25,8 +29,9 @@ public class Pedido {
     @Column(name = "valor_total", nullable = false)
     private BigDecimal valorTotal;
 
-    public Pedido(int valorTotal) {
-        this.valorTotal = valorTotal(BigDecimal.valueOf(valorTotal));
+    public Pedido(BigDecimal valorTotal) {
+        this.valorTotal = valorTotal(valorTotal);
+
     }
 
     public BigDecimal valorTotal(BigDecimal valorTotal){
@@ -37,10 +42,14 @@ public class Pedido {
     }
 
     public LocalDateTime validarData(LocalDateTime local) {
-        String formatoData = "dd/MM/yyyy";
-        var formatD = local.format(DateTimeFormatter.ofPattern(formatoData));
         LocalDateTime horarioAtual = LocalDateTime.now();
-        if (local.isAfter(horarioAtual) || !local.equals(formatD)) {
+        String formatoData = "dd/MM/uuuu HH:mm";
+        DateTimeFormatter formatD
+                = DateTimeFormatter.ofPattern(formatoData)
+                .withResolverFields();
+        local = LocalDateTime.parse(formatoData, formatD);
+        if (local.isAfter(horarioAtual)) {
+            throw new DateTimeException("Data invalida");
         }
         return local;
     }
