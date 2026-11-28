@@ -1,4 +1,4 @@
-package ecommerce.api.home.living.senai.dto;
+package ecommerce.api.home.living.senai.dto.usuario.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

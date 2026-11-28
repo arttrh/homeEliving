@@ -1,16 +1,21 @@
 package ecommerce.api.home.living.senai.model.user;
 
-import ecommerce.api.home.living.senai.dto.UserUpdateDTO;
 import ecommerce.api.home.living.senai.handler.exception.EmailInvalid;
 import ecommerce.api.home.living.senai.handler.exception.NameIsNull;
 import ecommerce.api.home.living.senai.handler.exception.PasswordInvalid;
 import ecommerce.api.home.living.senai.handler.exception.PasswordInvalidationMinRequirements;
 import ecommerce.api.home.living.senai.model.Pedido;
+import ecommerce.api.home.living.senai.model.enums.PerfilAcesso;
 import jakarta.persistence.*;
 import lombok.Getter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
+import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -18,7 +23,7 @@ import java.util.Objects;
 @Table(name = "usuario_client")
 @Getter
 @Audited
-public class UsuarioCliente {
+public class UsuarioCliente implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,9 +38,10 @@ public class UsuarioCliente {
 
     @OneToMany(mappedBy = "idUsuario", fetch = FetchType.LAZY)
     @NotAudited
-    public List<Pedido> pedidos;
+    private List<Pedido> pedidos;
+    private PerfilAcesso perfil;
 
-    protected UsuarioCliente(String nome, String email, String senhaHash) {
+    public UsuarioCliente(String nome, String email, String senhaHash) {
         this.nome = validarNome(nome);
         this.email = validarEmail(email);
         this.senha = validarSenhaHash(senhaHash);
@@ -48,6 +54,9 @@ public class UsuarioCliente {
         this.ativo = false;
     }
 
+    public void ativarUsuario(){
+        this.ativo = true;
+    }
 
     private String validarNome(String nome){
         int MIN_LENGHT_NAME = 2;
@@ -97,5 +106,31 @@ public class UsuarioCliente {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    public boolean getUsuarioAtivo(){
+        return this.ativo;
+    }
+
+    public boolean getUsuarioInativo(){
+        return this.ativo = false;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (this.perfil == null){
+            return List.of();
+        }
+        return List.of(new SimpleGrantedAuthority("ROLE_" + perfil.getPegarPerfilAcesso()));
+    }
+
+    @Override
+    public @Nullable String getPassword() {
+        return getSenha();
+    }
+
+    @Override
+    public String getUsername() {
+        return getEmail();
     }
 }

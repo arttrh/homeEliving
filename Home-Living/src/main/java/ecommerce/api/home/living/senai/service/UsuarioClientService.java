@@ -1,8 +1,11 @@
 package ecommerce.api.home.living.senai.service;
 
+import ecommerce.api.home.living.senai.dto.usuario.request.UserCreateDTO;
+import ecommerce.api.home.living.senai.dto.usuario.response.UserDetailsDTO;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,22 +14,41 @@ import java.util.List;
 public class UsuarioClientService {
     private final UsuarioCliente usuarioCliente;
     private final UsuarioClienRepository repository;
+    private final PasswordEncoder encoder;
 
     public UsuarioClientService(
             UsuarioCliente usuarioClient,
-            UsuarioClienRepository repository){
+            UsuarioClienRepository repository,
+            PasswordEncoder encoder){
         this.usuarioCliente = usuarioClient;
         this.repository = repository;
+        this.encoder = encoder;
     }
 
     @Transactional
-    public UsuarioCliente cadastrar(){
-        UsuarioCliente usuarioCliente = new UsuarioCliente();
-        return repository.save(usuarioCliente);
+    public UserDetailsDTO cadastrar(UserCreateDTO dto){
+        String senhaCriptografada = encoder.encode(dto.senha());
+        UsuarioCliente userSave = new UsuarioCliente(
+                dto.nome(),
+                dto.email(),
+                senhaCriptografada
+        );
+        repository.save(userSave);
+        return new UserDetailsDTO(userSave);
     }
 
-    public List<UsuarioCliente> buscarTodos(){
-        return repository.findAll();
+    public List<UsuarioCliente> buscarTodosUsuariosAtivos(){
+        return repository.findAll()
+                .stream()
+                .filter(UsuarioCliente::getUsuarioAtivo)
+                .toList();
+    }
+
+    public List<UsuarioCliente> buscarTodosUsuariosInativos(){
+        return repository.findAll()
+                .stream()
+                .filter(UsuarioCliente::getUsuarioInativo)
+                .toList();
     }
 
     public UsuarioCliente buscarPeloId(Long id){

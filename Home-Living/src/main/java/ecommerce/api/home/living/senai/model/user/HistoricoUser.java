@@ -7,5 +7,4 @@ import org.hibernate.envers.Audited;
 @Entity
 @Table
 public class HistoricoUser {
-    private
 }

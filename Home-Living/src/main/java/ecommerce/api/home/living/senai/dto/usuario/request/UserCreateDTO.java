@@ -1,0 +1,21 @@
+package ecommerce.api.home.living.senai.dto.usuario.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record UserCreateDTO(
+        @NotBlank
+        @NotNull
+        String nome,
+        @Email
+        @NotBlank
+        @NotNull
+        String email,
+        @NotBlank
+        @NotNull
+        @Size(min = 2, max = 8)
+        String senha
+) {
+}
