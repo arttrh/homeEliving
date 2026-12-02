@@ -5,25 +5,17 @@ import ecommerce.api.home.living.senai.dto.usuario.response.UserDetailsDTO;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class UsuarioClientService {
-    private final UsuarioCliente usuarioCliente;
     private final UsuarioClienRepository repository;
     private final PasswordEncoder encoder;
-
-    public UsuarioClientService(
-            UsuarioCliente usuarioClient,
-            UsuarioClienRepository repository,
-            PasswordEncoder encoder){
-        this.usuarioCliente = usuarioClient;
-        this.repository = repository;
-        this.encoder = encoder;
-    }
 
     @Transactional
     public UserDetailsDTO cadastrar(UserCreateDTO dto){
@@ -62,8 +54,8 @@ public class UsuarioClientService {
     }
 
     public void deletarUsuario(Long id) {
-        repository.findById(id).orElseThrow(
+        UsuarioCliente userEncotrado = repository.findById(id).orElseThrow(
                 () -> new RuntimeException("Usuario não encontrado"));
-        usuarioCliente.desativarUser();
+        userEncotrado.desativarUser();
     }
 }
