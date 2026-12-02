@@ -20,9 +20,8 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "usuario_client")
+@Table(name = "usuario_clients")
 @Getter
-@Audited
 public class UsuarioCliente implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,7 +38,9 @@ public class UsuarioCliente implements UserDetails {
     @OneToMany(mappedBy = "idUsuario", fetch = FetchType.LAZY)
     @NotAudited
     private List<Pedido> pedidos;
-    private PerfilAcesso perfil;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "perfil_usuario")
+    private PerfilAcesso perfilUsuario;
 
     public UsuarioCliente(String nome, String email, String senhaHash) {
         this.nome = validarNome(nome);
@@ -118,10 +119,10 @@ public class UsuarioCliente implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (this.perfil == null){
+        if (this.perfilUsuario == null){
             return List.of();
         }
-        return List.of(new SimpleGrantedAuthority("ROLE_" + perfil.getPegarPerfilAcesso()));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + perfilUsuario.getPegarPerfilAcesso()));
     }
 
     @Override

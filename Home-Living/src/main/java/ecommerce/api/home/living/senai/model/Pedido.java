@@ -15,7 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 
 @Entity
-@Table(name = "pedido")
+@Table(name = "pedidos")
 @Getter
 public class Pedido {
     @Id

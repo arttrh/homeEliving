@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "produto")
+@Table(name = "produtos")
 @Getter
 public class Produto {
     @Id
@@ -22,6 +22,8 @@ public class Produto {
     private BigDecimal valorProduto;
     @Column(name = "tipo_produto", nullable = false, length = 100)
     private String tipoProduto;
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "idProduto")
+    private Estoque idEstoque;
 
     public Produto(
             String nomeProduto,
@@ -49,7 +51,7 @@ public class Produto {
         return nome;
     }
 
-    BigDecimal validarValorProduto(BigDecimal valorProduto){
+    private BigDecimal validarValorProduto(BigDecimal valorProduto){
         return null;
     }
 }

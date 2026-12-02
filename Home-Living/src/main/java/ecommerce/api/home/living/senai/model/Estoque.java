@@ -9,14 +9,15 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table (name = "estoque")
+@Table (name = "estoques")
 @Getter
 public class Estoque {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @JoinColumn
-    private Long id_produto;
+    @JoinColumn(name = "id_produto")
+    @OneToOne(fetch = FetchType.LAZY)
+    private Produto idProduto;
     private int quantidade;
 
     public Estoque(int quantidade ){
