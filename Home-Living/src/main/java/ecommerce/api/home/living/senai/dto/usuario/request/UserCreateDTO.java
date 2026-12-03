@@ -1,5 +1,6 @@
 package ecommerce.api.home.living.senai.dto.usuario.request;
 
+import ecommerce.api.home.living.senai.model.enums.PerfilAcesso;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,8 @@ public record UserCreateDTO(
         @NotBlank
         @NotNull
         @Size(min = 2, max = 8)
-        String senha
+        String senha,
+        @NotNull
+        PerfilAcesso perfilAcesso
 ) {
 }
