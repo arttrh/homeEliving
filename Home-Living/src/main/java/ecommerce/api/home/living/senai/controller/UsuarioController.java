@@ -29,5 +29,4 @@ public class UsuarioController {
         URI uri = uriComponentsBuilder.path("/user/{id}").buildAndExpand(dtoDetails.id()).toUri();
         return ResponseEntity.created(uri).body(dtoDetails);
     }
-
 }

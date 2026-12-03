@@ -34,7 +34,6 @@ public class UsuarioCliente implements UserDetails {
     @NotAudited
     private String senha;
     private boolean ativo = true;
-
     @OneToMany(mappedBy = "idUsuario", fetch = FetchType.LAZY)
     @NotAudited
     private List<Pedido> pedidos;
@@ -42,7 +41,7 @@ public class UsuarioCliente implements UserDetails {
     @Column(name = "perfil_usuario")
     private PerfilAcesso perfilUsuario;
 
-    public UsuarioCliente(String nome, String email, String senhaHash) {
+    public UsuarioCliente(String nome, String email, String senhaHash, PerfilAcesso perfilAcesso) {
         this.nome = validarNome(nome);
         this.email = validarEmail(email);
         this.senha = validarSenhaHash(senhaHash);
@@ -80,9 +79,6 @@ public class UsuarioCliente implements UserDetails {
       Objects.requireNonNull(senha);
       if (senha.isBlank()){
           throw new PasswordInvalidationMinRequirements("O minimo é requerido");
-      }
-      if (senha.length() < MIN_PASSWORD || senha.length() > MIN_PASSWORD){
-          throw new PasswordInvalid("Senha requer um valor valido");
       }
       return senha;
     }

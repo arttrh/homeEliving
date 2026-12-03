@@ -23,7 +23,8 @@ public class UsuarioClientService {
         UsuarioCliente userSave = new UsuarioCliente(
                 dto.nome(),
                 dto.email(),
-                senhaCriptografada
+                senhaCriptografada,
+                dto.perfilAcesso()
         );
         repository.save(userSave);
         return new UserDetailsDTO(userSave);
