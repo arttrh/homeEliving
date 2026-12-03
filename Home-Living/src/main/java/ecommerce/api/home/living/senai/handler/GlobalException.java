@@ -1,9 +1,7 @@
 package ecommerce.api.home.living.senai.handler;
 
-import ecommerce.api.home.living.senai.handler.exception.EmailInvalid;
-import ecommerce.api.home.living.senai.handler.exception.NameIsNull;
-import ecommerce.api.home.living.senai.handler.exception.PasswordInvalid;
-import ecommerce.api.home.living.senai.handler.exception.PasswordInvalidationMinRequirements;
+import ecommerce.api.home.living.senai.handler.exception.*;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,5 +27,15 @@ public class GlobalException {
     @ExceptionHandler(PasswordInvalidationMinRequirements.class)
     public ResponseEntity<String> tratarPasswordInvalid(PasswordInvalidationMinRequirements passwordInvalidationMinRequirements){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(passwordInvalidationMinRequirements.getMessage());
+    }
+
+    @ExceptionHandler(TokenInvalidException.class)
+    public ResponseEntity<String> handlerTokenInvalido(TokenInvalidException tokenInvalidException){
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(tokenInvalidException.getMessage());
+    }
+
+    @ExceptionHandler(EmailDuplicadoException.class)
+    public ResponseEntity<String> tratarEmailDuplicado(EmailDuplicadoException emailDuplicadoException){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(emailDuplicadoException.getMessage());
     }
 }
