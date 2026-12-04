@@ -1,5 +1,6 @@
 package ecommerce.api.home.living.senai.config;
 
+import ecommerce.api.home.living.senai.model.enums.PerfilAcesso;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -8,6 +9,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,6 +24,7 @@ import java.util.List;
 
 @EnableMethodSecurity
 @Configuration
+@EnableWebSecurity
 public class SpringSecurity {
     private final SecurityFilter filter;
 
@@ -46,11 +49,13 @@ public class SpringSecurity {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
-                        "/login", "/user/cadastrar"
+                        "/login", "/user/cadastrar", "/user/listar"
                 ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuario/cadastrar").hasRole("USUARIO")
                         .requestMatchers(HttpMethod.GET, "/usuario/ativos")
                         .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/user/listar")
+                        .hasRole("FUNCIONARIO")
                     .requestMatchers(HttpMethod.GET, "/usuario/atualizar")
                         .hasRole("USUARIO")
                         .anyRequest().authenticated()).build();

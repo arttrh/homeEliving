@@ -24,7 +24,7 @@ public class TokenService {
                     .withIssuer("Home_living")
                     .withSubject(usuario.getEmail())
                     .withClaim("id", usuario.getId())
-                    .withClaim("Perfil", usuario.getPerfilUsuario().name())
+                    .withClaim("Perfil", usuario.getPerfil().name())
                     .withExpiresAt(expiracaoToken())
                     .sign(algorithm);
             return new TokenDTO(token);

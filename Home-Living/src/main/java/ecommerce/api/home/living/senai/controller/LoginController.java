@@ -1,8 +1,10 @@
 package ecommerce.api.home.living.senai.controller;
 
 import ecommerce.api.home.living.senai.config.AuthSecurity;
+import ecommerce.api.home.living.senai.config.AuthService;
 import ecommerce.api.home.living.senai.config.TokenDTO;
 import ecommerce.api.home.living.senai.dto.usuario.request.UserLogin;
+import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,21 +18,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/login")
 @RequiredArgsConstructor
 public class LoginController {
-    private final AuthSecurity security;
-    private final AuthenticationManager authenticationManager;
+    private final AuthService service;
 
     @PostMapping
     public ResponseEntity<TokenDTO> login(@RequestBody @Valid UserLogin dto){
-        var authUserLogin = new UsernamePasswordAuthenticationToken(
-                dto.email(),
-                dto.password()
-        );
-        Authentication authentication = authenticationManager.authenticate(authUserLogin);
-        var user = (UserLogin) authentication.getPrincipal();
-        if (user != null) {
-            TokenDTO token = security.logar(user);
-            return ResponseEntity.ok(token);
-        }
-        return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        return ResponseEntity.ok(service.logar(dto));
     }
 }

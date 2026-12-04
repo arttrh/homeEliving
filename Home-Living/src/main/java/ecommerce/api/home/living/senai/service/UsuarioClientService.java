@@ -2,6 +2,7 @@ package ecommerce.api.home.living.senai.service;
 
 import ecommerce.api.home.living.senai.dto.usuario.request.UserCreateDTO;
 import ecommerce.api.home.living.senai.dto.usuario.response.UserDetailsDTO;
+import ecommerce.api.home.living.senai.dto.usuario.response.UserListDTO;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
 import jakarta.transaction.Transactional;
@@ -30,18 +31,13 @@ public class UsuarioClientService {
         return new UserDetailsDTO(userSave);
     }
 
-    public List<UsuarioCliente> buscarTodosUsuariosAtivos(){
-        return repository.findAll()
-                .stream()
-                .filter(UsuarioCliente::getUsuarioAtivo)
-                .toList();
-    }
-
-    public List<UsuarioCliente> buscarTodosUsuariosInativos(){
-        return repository.findAll()
-                .stream()
-                .filter(UsuarioCliente::getUsuarioInativo)
-                .toList();
+    public List<UsuarioCliente> buscarTodosUsuarios(){
+        return repository.findAll();
+//        return repository.findAll()
+//                .stream()
+//                .filter(UsuarioCliente::isAtivo)
+//                .map(UserListDTO::new)
+//                .toList();
     }
 
     public UsuarioCliente buscarPeloId(Long id){
