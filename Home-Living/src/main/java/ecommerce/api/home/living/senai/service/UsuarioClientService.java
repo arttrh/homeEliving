@@ -1,26 +1,35 @@
 package ecommerce.api.home.living.senai.service;
 
 import ecommerce.api.home.living.senai.dto.usuario.request.UserCreateDTO;
+import ecommerce.api.home.living.senai.dto.usuario.request.UserUpdateDTO;
 import ecommerce.api.home.living.senai.dto.usuario.response.UserDetailsDTO;
 import ecommerce.api.home.living.senai.dto.usuario.response.UserListDTO;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
+@CacheConfig(cacheNames = "usuario")
 public class UsuarioClientService {
     private final UsuarioClienRepository repository;
     private final PasswordEncoder encoder;
 
     @Transactional
     public UserDetailsDTO cadastrar(UserCreateDTO dto){
-        String senhaCriptografada = encoder.encode(dto.senha());
+//        validarEmail.validarEmailJaCadastrado(dto);
+        String senhaCriptografada = encoder.encode(dto.password());
         UsuarioCliente userSave = new UsuarioCliente(
                 dto.nome(),
                 dto.email(),
@@ -31,28 +40,55 @@ public class UsuarioClientService {
         return new UserDetailsDTO(userSave);
     }
 
-    public List<UsuarioCliente> buscarTodosUsuarios(){
-        return repository.findAll();
-//        return repository.findAll()
-//                .stream()
-//                .filter(UsuarioCliente::isAtivo)
-//                .map(UserListDTO::new)
-//                .toList();
+    public List<UserListDTO> buscarTodosUsuarios(){
+        return repository.findAll()
+                .stream()
+                .map(UserListDTO::new)
+                .toList();
     }
 
-    public UsuarioCliente buscarPeloId(Long id){
-        return repository.findById(id).orElseThrow(
-                () -> new RuntimeException("Usuario não existe"));
+    @Cacheable(key = "#id")
+    public UserDetailsDTO buscarPeloId(Long id){
+       UsuarioCliente user = repository.findById(id).orElseThrow(
+                () -> new UsernameNotFoundException("Usuario não existe"));
+       return new UserDetailsDTO(user);
     }
 
-    public void atualizarUsuario(Long id, UsuarioCliente usuarioCliente){
-        repository.findById(id).orElseThrow(() -> new RuntimeException("Usuario não existe"));
-        usuarioCliente.atualizarUser(usuarioCliente);
+    @Cacheable(key = "#dto.id")
+    @Transactional
+    public void atualizarUsuario(UserUpdateDTO dto) {
+        UsuarioCliente usuarioDB = repository
+                .findById(dto.id())
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario não existe"));
+        if (dto.password() != null && !dto.password().isBlank()) {
+            usuarioDB.setSenha(encoder.encode(dto.password()));
+        }
+        String senhaCriptografada = encoder.encode(dto.password());
+        UsuarioCliente usuarioSalvo = new UsuarioCliente(
+                dto.id(),
+                dto.name(),
+                dto.email(),
+                senhaCriptografada,
+                dto.perfil());
+
+        usuarioSalvo.atualizarUser(dto);
+        repository.save(usuarioSalvo);
     }
 
-    public void deletarUsuario(Long id) {
+    @CacheEvict(key = "#id")
+    @Transactional
+    public void deletarUsuario (Long id) {
         UsuarioCliente userEncotrado = repository.findById(id).orElseThrow(
-                () -> new RuntimeException("Usuario não encontrado"));
-        userEncotrado.desativarUser();
+                () -> new UsernameNotFoundException("Usuario não encontrado"));
+        userEncotrado.desativarUser(id);
+        repository.save(userEncotrado);
+    }
+
+    @CacheEvict(key = "#id")
+    @Transactional
+    public void ativarUsuario(Long id){
+        UsuarioCliente userEncotrado = repository.findById(id).orElseThrow(
+                () -> new UsernameNotFoundException("Usuario não encontrado"));
+        userEncotrado.ativarUsuario(id);
     }
 }

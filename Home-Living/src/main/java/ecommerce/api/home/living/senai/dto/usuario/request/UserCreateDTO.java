@@ -17,7 +17,7 @@ public record UserCreateDTO(
         @NotBlank
         @NotNull
         @Size(min = 2, max = 8)
-        String senha,
+        String password,
         @NotNull
         PerfilAcesso perfilAcesso
 ) {

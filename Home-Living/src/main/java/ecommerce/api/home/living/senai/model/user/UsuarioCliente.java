@@ -1,5 +1,6 @@
 package ecommerce.api.home.living.senai.model.user;
 
+import ecommerce.api.home.living.senai.dto.usuario.request.UserUpdateDTO;
 import ecommerce.api.home.living.senai.handler.exception.EmailInvalid;
 import ecommerce.api.home.living.senai.handler.exception.NameIsNull;
 import ecommerce.api.home.living.senai.handler.exception.PasswordInvalid;
@@ -8,8 +9,6 @@ import ecommerce.api.home.living.senai.model.Pedido;
 import ecommerce.api.home.living.senai.model.enums.PerfilAcesso;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -31,31 +30,45 @@ public class UsuarioCliente implements UserDetails {
     @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email;
     @Column(name = "senha", nullable = false, length = 100)
-    @NotAudited
     private String senha;
     private boolean ativo = true;
     @OneToMany(mappedBy = "idUsuario", fetch = FetchType.LAZY)
-    @NotAudited
     private List<Pedido> pedidos;
     @Enumerated(EnumType.STRING)
-    @Column(name = "perfil_usuario")
-    private PerfilAcesso perfilUsuario;
+    @Column(name = "perfil_acesso")
+    private PerfilAcesso perfil;
 
-    public UsuarioCliente(String nome, String email, String senhaHash, PerfilAcesso perfilAcesso) {
+    public UsuarioCliente(String nome, String email, String senhaHash, PerfilAcesso perfil) {
         this.nome = validarNome(nome);
         this.email = validarEmail(email);
         this.senha = validarSenhaHash(senhaHash);
+        this.perfil = perfil;
     }
 
     public UsuarioCliente() {
     }
 
-    public void desativarUser() {
+    public UsuarioCliente(Long id, String email, String nome, String senha, PerfilAcesso perfil) {
+        this.id = id;
+        this.nome = nome;
+        this.email = email;
+        this.senha = senha;
+        this.perfil = perfil;
+    }
+
+    public void desativarUser(Long id) {
+        if (!this.id.equals(id)){
+            System.out.println("Usuario é diferente do banco de dados");
+        }
         this.ativo = false;
     }
 
-    public void ativarUsuario(){
-        this.ativo = true;
+    public boolean ativarUsuario(Long id){
+        if (this.id.equals(id)){
+            this.ativo = true;
+            return true;
+        }
+        return false;
     }
 
     private String validarNome(String nome){
@@ -80,18 +93,22 @@ public class UsuarioCliente implements UserDetails {
       if (senha.isBlank()){
           throw new PasswordInvalidationMinRequirements("O minimo é requerido");
       }
+      if (senha.length() > MIN_PASSWORD){
+          throw new PasswordInvalid("Senha requer um valor valido");
+      }
       return senha;
     }
 
-    public void atualizarUser(UsuarioCliente dto){
+    public void atualizarUser(UserUpdateDTO dto){
         Objects.requireNonNull(dto);
-        if (!(getNome() == null || !dto.getEmail().isBlank())){
-            this.nome = dto.getNome();
+        if (!(dto.name() == null || !dto.name().isBlank())){
+            this.nome = dto.name();
         }
-        if (!(dto.getEmail() == null || !dto.getEmail().isBlank())){
-            this.email = dto.getEmail();
+        if (!(dto.email() == null || !dto.email().isBlank())){
+            this.email = dto.email();
         }
     }
+
 
     @Override
     public boolean equals(Object o) {
@@ -105,29 +122,29 @@ public class UsuarioCliente implements UserDetails {
         return getClass().hashCode();
     }
 
-    public boolean getUsuarioAtivo(){
-        return this.ativo;
-    }
-
-    public boolean getUsuarioInativo(){
-        return this.ativo = false;
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (this.perfilUsuario == null){
+        if (this.perfil == null){
             return List.of();
         }
-        return List.of(new SimpleGrantedAuthority("ROLE_" + perfilUsuario.getPegarPerfilAcesso()));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + perfil.name()));
     }
 
     @Override
     public @Nullable String getPassword() {
+        if (senha == null){
+            throw new IllegalArgumentException("senha invalida");
+        }
         return getSenha();
     }
 
     @Override
     public String getUsername() {
         return getEmail();
+    }
+
+
+    public void setSenha(String senha){
+        this.senha = senha;
     }
 }
