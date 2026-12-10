@@ -50,9 +50,9 @@ public class UsuarioCliente implements UserDetails {
 
     public UsuarioCliente(Long id, String email, String nome, String senha, PerfilAcesso perfil) {
         this.id = id;
-        this.nome = nome;
-        this.email = email;
-        this.senha = senha;
+        this.nome = validarNome(nome);
+        this.email = validarEmail(email);
+        this.senha = validarSenhaHash(senha);
         this.perfil = perfil;
     }
 
@@ -63,12 +63,11 @@ public class UsuarioCliente implements UserDetails {
         this.ativo = false;
     }
 
-    public boolean ativarUsuario(Long id){
-        if (this.id.equals(id)){
-            this.ativo = true;
-            return true;
+    public void ativarUsuario(Long id){
+        if (!this.id.equals(id)){
+            System.out.println("usuario é diferendo do banco de dados");
         }
-        return false;
+        this.ativo = true;
     }
 
     private String validarNome(String nome){
@@ -91,9 +90,9 @@ public class UsuarioCliente implements UserDetails {
       byte MIN_PASSWORD = 72;
       Objects.requireNonNull(senha);
       if (senha.isBlank()){
-          throw new PasswordInvalidationMinRequirements("O minimo é requerido");
+          throw new PasswordInvalidationMinRequirements("a senha não pode ser nula");
       }
-      if (senha.length() > MIN_PASSWORD){
+      if (senha.length() > MIN_PASSWORD || senha.length() < 2 ){
           throw new PasswordInvalid("Senha requer um valor valido");
       }
       return senha;
@@ -106,6 +105,9 @@ public class UsuarioCliente implements UserDetails {
         }
         if (!(dto.email() == null || !dto.email().isBlank())){
             this.email = dto.email();
+        }
+        if (!(dto.password() == null || !dto.password().isBlank())){
+            this.senha = dto.password();
         }
     }
 
@@ -141,10 +143,5 @@ public class UsuarioCliente implements UserDetails {
     @Override
     public String getUsername() {
         return getEmail();
-    }
-
-
-    public void setSenha(String senha){
-        this.senha = senha;
     }
 }

@@ -16,7 +16,7 @@ public record UserCreateDTO(
         String email,
         @NotBlank
         @NotNull
-        @Size(min = 2, max = 8)
+        @Size(min = 2, max = 8, message = "O tamanho deve conter entre 2 ou 8")
         String password,
         @NotNull
         PerfilAcesso perfilAcesso

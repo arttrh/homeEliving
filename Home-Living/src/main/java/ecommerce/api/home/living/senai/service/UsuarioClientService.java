@@ -4,11 +4,14 @@ import ecommerce.api.home.living.senai.dto.usuario.request.UserCreateDTO;
 import ecommerce.api.home.living.senai.dto.usuario.request.UserUpdateDTO;
 import ecommerce.api.home.living.senai.dto.usuario.response.UserDetailsDTO;
 import ecommerce.api.home.living.senai.dto.usuario.response.UserListDTO;
+import ecommerce.api.home.living.senai.handler.exception.FluxoError;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
+import ecommerce.api.home.living.senai.service.validation.ValidarEmail;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.coyote.BadRequestException;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -28,7 +31,7 @@ public class UsuarioClientService {
 
     @Transactional
     public UserDetailsDTO cadastrar(UserCreateDTO dto){
-//        validarEmail.validarEmailJaCadastrado(dto);
+        ValidarEmail.emailValido(dto.email());
         String senhaCriptografada = encoder.encode(dto.password());
         UsuarioCliente userSave = new UsuarioCliente(
                 dto.nome(),
@@ -56,13 +59,13 @@ public class UsuarioClientService {
 
     @Cacheable(key = "#dto.id")
     @Transactional
-    public void atualizarUsuario(UserUpdateDTO dto) {
-        UsuarioCliente usuarioDB = repository
-                .findById(dto.id())
+    public void atualizarUsuario(UserUpdateDTO dto){
+       UsuarioCliente usuarioCliente = repository.findById(dto.id())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario não existe"));
-        if (dto.password() != null && !dto.password().isBlank()) {
-            usuarioDB.setSenha(encoder.encode(dto.password()));
-        }
+       if (!usuarioCliente.isAtivo()){
+           throw new FluxoError("Usuario inativo no sistema");
+       }
+        ValidarEmail.emailValido(dto.email());
         String senhaCriptografada = encoder.encode(dto.password());
         UsuarioCliente usuarioSalvo = new UsuarioCliente(
                 dto.id(),
@@ -70,7 +73,6 @@ public class UsuarioClientService {
                 dto.email(),
                 senhaCriptografada,
                 dto.perfil());
-
         usuarioSalvo.atualizarUser(dto);
         repository.save(usuarioSalvo);
     }
@@ -81,6 +83,9 @@ public class UsuarioClientService {
         UsuarioCliente userEncotrado = repository.findById(id).orElseThrow(
                 () -> new UsernameNotFoundException("Usuario não encontrado"));
         userEncotrado.desativarUser(id);
+        if (!userEncotrado.isAtivo()){
+            throw new FluxoError("Usuario já esta ativo no sistema");
+        }
         repository.save(userEncotrado);
     }
 
@@ -89,6 +94,10 @@ public class UsuarioClientService {
     public void ativarUsuario(Long id){
         UsuarioCliente userEncotrado = repository.findById(id).orElseThrow(
                 () -> new UsernameNotFoundException("Usuario não encontrado"));
+        if (userEncotrado.isAtivo()){
+            throw new FluxoError("Usuario já esta ativo no sistema");
+        }
         userEncotrado.ativarUsuario(id);
+        repository.save(userEncotrado);
     }
 }

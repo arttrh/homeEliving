@@ -48,7 +48,7 @@ public class UsuarioController implements UserCrudInterface<
         return ResponseEntity.ok(service.buscarPeloId(id));
     }
 
-    @PatchMapping("/atualizar")
+    @PutMapping("/atualizar")
     public ResponseEntity<@Valid UserUpdateDTO> updateUser(
             @RequestBody @Valid UserUpdateDTO dto){
         service.atualizarUsuario(dto);
