@@ -21,7 +21,7 @@ public class TokenService {
         try {
             Algorithm algorithm = Algorithm.HMAC256(valueToken);
             String token = JWT.create()
-                    .withIssuer("Home_living")
+                    .withIssuer("Home_Living")
                     .withSubject(usuario.getEmail())
                     .withClaim("id", usuario.getId())
                     .withClaim("Perfil", usuario.getPerfil().name())

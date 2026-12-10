@@ -49,15 +49,21 @@ public class SpringSecurity {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.requestMatchers(
-                        "/login", "/user/cadastrar", "/user/listar"
+                        "/login", "/user/cadastrar"
                 ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/usuario/cadastrar").hasRole("USUARIO")
-                        .requestMatchers(HttpMethod.GET, "/usuario/ativos")
-                        .hasRole("ADMIN")
+                        // ROTA USUARIO
+                        .requestMatchers(HttpMethod.PUT, "/user/ativar")
+                        .hasRole(PerfilAcesso.ADMIN.name())
                         .requestMatchers(HttpMethod.GET, "/user/listar")
-                        .hasRole("FUNCIONARIO")
-                    .requestMatchers(HttpMethod.GET, "/usuario/atualizar")
-                        .hasRole("USUARIO")
+                        .hasRole(PerfilAcesso.ADMIN.name())
+                        .requestMatchers(HttpMethod.POST, "/user/atualizar")
+                        .hasRole(PerfilAcesso.USUARIO.name())
+                        .requestMatchers(HttpMethod.DELETE, "/user/delete")
+                        .hasRole(PerfilAcesso.ADMIN.name())
+                        .requestMatchers(HttpMethod.GET, "/user/buscar")
+                        .hasRole(PerfilAcesso.ADMIN.name())
+                        .requestMatchers("/error").permitAll()
+                        //ROTA PRODUTO
                         .anyRequest().authenticated()).build();
     }
 
