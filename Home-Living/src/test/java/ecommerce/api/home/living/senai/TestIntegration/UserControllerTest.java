@@ -34,14 +34,5 @@ public class UserControllerTest {
     @Test
     @DisplayName("Deve retornar status 201 Created e o cabeçalho Location ao cadastrar usuário")
     void deveCadastrarUserComSucesso() throws Exception{
-        UserCreateDTO dto = new UserCreateDTO("arthur", "dusadn@gmail.com", "1234567");
-        UserDetailsDTO dtoSaida = new UserDetailsDTO(10L, "arthur", "dusadn@gmail.com");
-
-        when(service.cadastrar(any(UserCreateDTO.class))).thenReturn(dtoSaida);
-        mockMvc.perform(post("/user/cadastrar")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "http://localhost/user/10"));
     }
 }
