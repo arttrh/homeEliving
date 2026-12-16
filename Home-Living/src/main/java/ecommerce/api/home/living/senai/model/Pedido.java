@@ -4,15 +4,11 @@ import ecommerce.api.home.living.senai.handler.exception.ValueIvalidad;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import jakarta.persistence.*;
 import lombok.Getter;
-import org.springframework.cglib.core.Local;
-import tools.jackson.databind.DatabindException;
 
-import javax.naming.spi.Resolver;
 import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
 
 @Entity
 @Table(name = "pedidos")
@@ -31,10 +27,12 @@ public class Pedido {
 
     public Pedido(BigDecimal valorTotal) {
         this.valorTotal = valorTotal(valorTotal);
-
     }
 
-    public BigDecimal valorTotal(BigDecimal valorTotal){
+    public Pedido() {
+    }
+
+    public BigDecimal valorTotal(BigDecimal valorTotal) {
         if (valorTotal == null || valorTotal.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValueIvalidad("Valor é menor que zero não é possivel adicionar");
         }

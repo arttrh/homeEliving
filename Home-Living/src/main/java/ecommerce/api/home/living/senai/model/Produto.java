@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -28,30 +27,33 @@ public class Produto {
     public Produto(
             String nomeProduto,
             BigDecimal valorProduto,
-            String tipoProduto){
+            String tipoProduto) {
         this.nomeProduto = validarNomeProduto(nomeProduto);
         this.valorProduto = validarValorProduto(valorProduto);
         this.tipoProduto = tipoProduto;
     }
 
-    private String validarNomeProduto(String nome){
+    public Produto() {
+    }
+
+    private String validarNomeProduto(String nome) {
         List<String> list = List.of(
                 "@",
                 "#",
                 "$"
         );
         int MIN_CHARACTER_PRODUCT = 2;
-        if (nome == null || nome.isBlank()){
+        if (nome == null || nome.isBlank()) {
             throw new NameIsNull("Nome é invalido");
         }
         boolean validarName = nome.length() < MIN_CHARACTER_PRODUCT;
-        if (validarName){
+        if (validarName) {
             throw new ValueIvalidad("Valor invalido");
         }
         return nome;
     }
 
-    private BigDecimal validarValorProduto(BigDecimal valorProduto){
+    private BigDecimal validarValorProduto(BigDecimal valorProduto) {
         return null;
     }
 }
