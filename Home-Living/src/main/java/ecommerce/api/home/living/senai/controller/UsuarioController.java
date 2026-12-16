@@ -31,38 +31,40 @@ public class UsuarioController implements UserCrudInterface<
     @PostMapping("/cadastrar")
     public ResponseEntity<UserDetailsDTO> created(
             @RequestBody @Valid UserCreateDTO dto,
-            UriComponentsBuilder uriComponentsBuilder){
+            UriComponentsBuilder uriComponentsBuilder) {
         UserDetailsDTO dtoDetails = service.cadastrar(dto);
         URI uri = uriComponentsBuilder.path("/user/{id}").buildAndExpand(dtoDetails.id()).toUri();
         return ResponseEntity.created(uri).body(dtoDetails);
     }
 
     @GetMapping("/listar")
-    public ResponseEntity<List<UserListDTO>> findAll(){
+    public ResponseEntity<List<UserListDTO>> findAll() {
         log.debug("Passando e buscando users");
         return ResponseEntity.ok(service.buscarTodosUsuarios());
     }
 
     @GetMapping("/buscar/{id}")
-    public ResponseEntity<UserDetailsDTO> findByUser(@PathVariable Long id){
-        return ResponseEntity.ok(service.buscarPeloId(id));
+    public ResponseEntity<UserDetailsDTO> findByUser(@PathVariable Long id) {
+        service.buscarPeloId(id);
+        return ResponseEntity.ok().build();
     }
 
     @PutMapping("/atualizar")
-    public ResponseEntity<@Valid UserUpdateDTO> updateUser(
-            @RequestBody @Valid UserUpdateDTO dto){
+    public ResponseEntity<UserDetailsDTO> updateUser(
+            @RequestBody @Valid UserUpdateDTO dto) {
         service.atualizarUsuario(dto);
-        return ResponseEntity.ok().body(dto);
+        UserDetailsDTO detailsDTO = new UserDetailsDTO(dto);
+        return ResponseEntity.ok().body(detailsDTO);
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id){
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.deletarUsuario(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/ativar/{id}")
-    public ResponseEntity<Void> ativarUser(@PathVariable Long id){
+    @PatchMapping("/ativar/{id}")
+    public ResponseEntity<Void> ativarUser(@PathVariable Long id) {
         service.ativarUsuario(id);
         return ResponseEntity.ok().build();
     }

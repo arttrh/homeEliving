@@ -25,7 +25,6 @@ public class UsuarioCliente implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "nome", nullable = false, length = 150)
     private String nome;
     @Column(name = "email", nullable = false, length = 100, unique = true)
     private String email;
@@ -48,66 +47,61 @@ public class UsuarioCliente implements UserDetails {
     public UsuarioCliente() {
     }
 
-    public UsuarioCliente(Long id, String email, String nome, String senha, PerfilAcesso perfil) {
+    public UsuarioCliente(Long id, String email, String nome) {
         this.id = id;
         this.nome = validarNome(nome);
         this.email = validarEmail(email);
-        this.senha = validarSenhaHash(senha);
-        this.perfil = perfil;
     }
 
     public void desativarUser(Long id) {
-        if (!this.id.equals(id)){
+        if (!this.id.equals(id)) {
             System.out.println("Usuario é diferente do banco de dados");
         }
         this.ativo = false;
     }
 
-    public void ativarUsuario(Long id){
-        if (!this.id.equals(id)){
+    public void ativarUsuario(Long id) {
+        if (!this.id.equals(id)) {
             System.out.println("usuario é diferendo do banco de dados");
         }
         this.ativo = true;
     }
 
-    private String validarNome(String nome){
+    private String validarNome(String nome) {
         int MIN_LENGHT_NAME = 2;
-        if (nome == null || nome.isBlank() || nome.length() < MIN_LENGHT_NAME){
+        if (nome == null || nome.isBlank() || nome.length() < MIN_LENGHT_NAME) {
             throw new NameIsNull("Nome é invalido por favor");
         }
         return nome;
     }
 
-    private String validarEmail(String email){
-    int MIN_LENGHT_EMAIL = 2;
-        if (email.length() < MIN_LENGHT_EMAIL || email.isBlank() || !email.contains("@")){
+    private String validarEmail(String email) {
+        int MIN_LENGHT_EMAIL = 2;
+        if (email.length() < MIN_LENGHT_EMAIL || email.isBlank()) {
             throw new EmailInvalid("Email invalido por favor verificar");
         }
         return email;
     }
 
-    private String validarSenhaHash(String senha){
-      byte MIN_PASSWORD = 72;
-      Objects.requireNonNull(senha);
-      if (senha.isBlank()){
-          throw new PasswordInvalidationMinRequirements("a senha não pode ser nula");
-      }
-      if (senha.length() > MIN_PASSWORD || senha.length() < 2 ){
-          throw new PasswordInvalid("Senha requer um valor valido");
-      }
-      return senha;
+    private String validarSenhaHash(String senha) {
+        byte MIN_PASSWORD = 72;
+        Objects.requireNonNull(senha);
+        if (senha.isBlank()) {
+            throw new PasswordInvalidationMinRequirements("a senha não pode ser nula");
+        }
+        if (senha.length() > MIN_PASSWORD || senha.length() < 2) {
+            throw new PasswordInvalid("Senha requer um valor valido");
+        }
+        return senha;
     }
 
-    public void atualizarUser(UserUpdateDTO dto){
+    public void atualizarUser(UserUpdateDTO dto) {
         Objects.requireNonNull(dto);
-        if (!(dto.name() == null || !dto.name().isBlank())){
-            this.nome = dto.name();
+        if (!(dto.nome() == null || !dto.nome().isBlank())) {
+            this.nome = dto.nome();
         }
-        if (!(dto.email() == null || !dto.email().isBlank())){
+        if (!(dto.email() == null || !dto.email().isBlank())) {
             this.email = dto.email();
-        }
-        if (!(dto.password() == null || !dto.password().isBlank())){
-            this.senha = dto.password();
         }
     }
 
@@ -126,7 +120,7 @@ public class UsuarioCliente implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (this.perfil == null){
+        if (this.perfil == null) {
             return List.of();
         }
         return List.of(new SimpleGrantedAuthority("ROLE_" + perfil.name()));
@@ -134,7 +128,7 @@ public class UsuarioCliente implements UserDetails {
 
     @Override
     public @Nullable String getPassword() {
-        if (senha == null){
+        if (senha == null) {
             throw new IllegalArgumentException("senha invalida");
         }
         return getSenha();

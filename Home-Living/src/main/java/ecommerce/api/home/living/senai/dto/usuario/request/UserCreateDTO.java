@@ -7,18 +7,16 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record UserCreateDTO(
-        @NotBlank
-        @NotNull
+        @NotBlank(message = "Nome não pode ser nulo")
         String nome,
         @Email
-        @NotBlank
-        @NotNull
+        @NotBlank(message = "Email não pode ser nulo")
+        @Size(min = 2, max = 65)
         String email,
         @NotBlank
-        @NotNull
         @Size(min = 2, max = 8, message = "O tamanho deve conter entre 2 ou 8")
         String password,
-        @NotNull
-        PerfilAcesso perfilAcesso
+        @NotNull(message = "Perfil não pode ser nulo")
+        PerfilAcesso acesso
 ) {
 }

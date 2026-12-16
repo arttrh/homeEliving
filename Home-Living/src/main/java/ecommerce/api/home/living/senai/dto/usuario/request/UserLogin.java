@@ -5,7 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record UserLogin(
-        @NotBlank
+        @NotBlank(message = "Email não pode ser nulo")
+        @Size(min = 2, max = 65)
         @Email
         String email,
         @NotBlank

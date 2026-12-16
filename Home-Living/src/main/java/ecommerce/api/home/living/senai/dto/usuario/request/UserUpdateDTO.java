@@ -8,27 +8,16 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record UserUpdateDTO(
-   @NotNull
-   Long id,
-   @NotBlank
-   @Size(min = 2, max = 72)
-    String name,
-    @NotBlank
-    @Email
-    @Size(min = 2, max = 150)
-    String email,
-   @NotBlank
-   @Size(min = 2, max = 8)
-   String password,
-   PerfilAcesso perfil
+        @NotNull(message = "Id não pode ser nulo")
+        Long id,
+        @Size(min = 2, max = 72)
+        @NotBlank(message = "Nome não pode ser nulo")
+        String nome,
+        @Email
+        @Size(min = 2, max = 150)
+        @NotBlank(message = "Email não pode ser nulo")
+        String email,
+        @NotNull(message = "Perfil não pode ser nulo")
+        PerfilAcesso acesso
 ) {
-    public UserUpdateDTO(UsuarioCliente usuarioCliente){
-        this(
-                usuarioCliente.getId(),
-                usuarioCliente.getUsername(),
-                usuarioCliente.getEmail(),
-                usuarioCliente.getPassword(),
-                usuarioCliente.getPerfil()
-        );
-    }
 }

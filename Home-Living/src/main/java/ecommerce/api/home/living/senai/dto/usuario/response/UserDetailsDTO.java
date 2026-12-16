@@ -20,4 +20,14 @@ public record UserDetailsDTO(
                 userSave.isAtivo()
         );
     }
+
+    public UserDetailsDTO(UserUpdateDTO dto){
+        this(
+                dto.id(),
+                dto.nome(),
+                dto.email(),
+                dto.acesso(),
+                true
+        );
+    }
 }

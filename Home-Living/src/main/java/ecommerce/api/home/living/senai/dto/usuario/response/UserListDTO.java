@@ -10,7 +10,7 @@ public record UserListDTO(
         PerfilAcesso perfil,
         boolean ativo
 ) {
-    public UserListDTO(UsuarioCliente usuarioCliente){
+    public UserListDTO(UsuarioCliente usuarioCliente) {
         this(
                 usuarioCliente.getId(),
                 usuarioCliente.getNome(),
