@@ -14,7 +14,7 @@ public class AuthSecurity implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        if (email.isBlank()){
+        if (email.isBlank()) {
             throw new UsernameNotFoundException("Usuario não encontrado");
         }
         return repository.findByEmail(email).orElseThrow();

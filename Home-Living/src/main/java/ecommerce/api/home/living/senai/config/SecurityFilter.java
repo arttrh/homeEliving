@@ -19,21 +19,22 @@ import java.io.IOException;
 public class SecurityFilter extends OncePerRequestFilter {
     private final TokenService service;
     private final UsuarioClienRepository repository;
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
-        String header =request.getHeader("Authorization");
-        if (header != null){
+        String header = request.getHeader("Authorization");
+        if (header != null) {
             try {
                 if (!header.startsWith("Bearer ")) throw new IllegalArgumentException("Invalido");
                 String email = service.validarToken(header.substring(7));
                 UsuarioCliente cliente = repository.findByEmail(email).orElseThrow();
                 SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                    cliente.getEmail(), null, cliente.getAuthorities()
+                        cliente.getEmail(), null, cliente.getAuthorities()
                 ));
-            } catch (RuntimeException e){
+            } catch (RuntimeException e) {
                 response.sendError(401, "Sessão invalida");
                 return;
             }

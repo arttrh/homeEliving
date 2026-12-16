@@ -17,7 +17,7 @@ public class TokenService {
     @Value("${JWT_SECRET}")
     private String valueToken;
 
-    public TokenDTO logar(UsuarioCliente usuario){
+    public TokenDTO logar(UsuarioCliente usuario) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(valueToken);
             String token = JWT.create()
@@ -28,12 +28,12 @@ public class TokenService {
                     .withExpiresAt(expiracaoToken())
                     .sign(algorithm);
             return new TokenDTO(token);
-        } catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             throw new TokenInvalidException("Token é invalido!!");
         }
     }
 
-    public String validarToken(String token) throws TokenInvalidException{
+    public String validarToken(String token) throws TokenInvalidException {
         try {
             Algorithm algorithm = Algorithm.HMAC256(valueToken);
             String tokenValidar = JWT.require(algorithm)
@@ -42,12 +42,12 @@ public class TokenService {
                     .verify(token)
                     .getSubject();
             return tokenValidar;
-        } catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             throw new TokenInvalidException("Token invalido");
         }
     }
 
-    public Instant expiracaoToken(){
+    public Instant expiracaoToken() {
         return ZonedDateTime.now(ZoneOffset.of("-03:00")).plusHours(1).toInstant();
     }
 }

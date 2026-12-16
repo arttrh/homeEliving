@@ -1,7 +1,6 @@
 package ecommerce.api.home.living.senai.config;
 
 import ecommerce.api.home.living.senai.dto.usuario.request.UserLogin;
-import ecommerce.api.home.living.senai.handler.exception.EmailDuplicadoException;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
 import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +24,7 @@ public class AuthService {
         );
         Authentication auth = manager.authenticate(user);
         var userPrincipal = (UsuarioCliente) auth.getPrincipal();
-        if (userPrincipal == null){
+        if (userPrincipal == null) {
             throw new UsernameNotFoundException("Usuario não encontrado");
         }
         return service.logar(userPrincipal);
