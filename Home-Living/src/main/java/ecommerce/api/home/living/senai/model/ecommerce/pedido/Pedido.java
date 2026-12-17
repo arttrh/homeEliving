@@ -1,4 +1,4 @@
-package ecommerce.api.home.living.senai.model;
+package ecommerce.api.home.living.senai.model.ecommerce.pedido;
 
 import ecommerce.api.home.living.senai.handler.exception.ValueIvalidad;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
@@ -25,12 +25,14 @@ public class Pedido {
     @Column(name = "valor_total", nullable = false)
     private BigDecimal valorTotal;
 
-    public Pedido(BigDecimal valorTotal) {
+    public Pedido(BigDecimal valorTotal, LocalDateTime dataCompra) {
         this.valorTotal = valorTotal(valorTotal);
+        this.dataCompra = validarData(dataCompra);
     }
 
-    public Pedido() {
-    }
+
+
+    public Pedido() {}
 
     public BigDecimal valorTotal(BigDecimal valorTotal) {
         if (valorTotal == null || valorTotal.compareTo(BigDecimal.ZERO) <= 0) {

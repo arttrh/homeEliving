@@ -5,7 +5,7 @@ import ecommerce.api.home.living.senai.handler.exception.EmailInvalid;
 import ecommerce.api.home.living.senai.handler.exception.NameIsNull;
 import ecommerce.api.home.living.senai.handler.exception.PasswordInvalid;
 import ecommerce.api.home.living.senai.handler.exception.PasswordInvalidationMinRequirements;
-import ecommerce.api.home.living.senai.model.Pedido;
+import ecommerce.api.home.living.senai.model.ecommerce.pedido.Pedido;
 import ecommerce.api.home.living.senai.model.enums.PerfilAcesso;
 import jakarta.persistence.*;
 import lombok.Getter;

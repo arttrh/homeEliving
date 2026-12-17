@@ -3,7 +3,7 @@ package ecommerce.api.home.living.senai.service.validation;
 import ecommerce.api.home.living.senai.dto.usuario.request.UserCreateDTO;
 import ecommerce.api.home.living.senai.handler.exception.EmailDuplicadoException;
 import ecommerce.api.home.living.senai.handler.exception.EmailInvalid;
-import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
+import ecommerce.api.home.living.senai.repository.UsuarioClientRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 @Component
 public class ValidarEmail {
-    private final UsuarioClienRepository repository;
+    private final UsuarioClientRepository repository;
     private static final Pattern LABEL = Pattern.compile("^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$");
 
     public void validarEmailJaCadastrado(UserCreateDTO userCreateDTO){

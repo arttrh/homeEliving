@@ -6,7 +6,7 @@ import ecommerce.api.home.living.senai.dto.usuario.response.UserDetailsDTO;
 import ecommerce.api.home.living.senai.dto.usuario.response.UserListDTO;
 import ecommerce.api.home.living.senai.handler.exception.FluxoError;
 import ecommerce.api.home.living.senai.model.user.UsuarioCliente;
-import ecommerce.api.home.living.senai.repository.UsuarioClienRepository;
+import ecommerce.api.home.living.senai.repository.UsuarioClientRepository;
 import ecommerce.api.home.living.senai.service.validation.ValidarEmail;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @CacheConfig(cacheNames = "usuario")
 public class UsuarioClientService {
-    private final UsuarioClienRepository repository;
+    private final UsuarioClientRepository repository;
     private final PasswordEncoder encoder;
 
     @Transactional
